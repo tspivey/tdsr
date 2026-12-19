@@ -20,8 +20,8 @@ def main():
 		if line[0] == u"s":
 			synth.speak(line[1:])
 		elif line[0] == u"l":
-			# TODO capitals.  Do pitchrise here, or just
-			# let it be Speech Dispatcher's problem?
+			if line[1:].isupper():
+				synth.speak("cap")
 			synth.char(line[1:])
 		elif line[0] == u"x":
 			synth.cancel()
