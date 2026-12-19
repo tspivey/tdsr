@@ -20,9 +20,9 @@ def main():
 		if line[0] == u"s":
 			synth.speak(line[1:])
 		elif line[0] == u"l":
+			if line[1:].isupper():
+				synth.speak("cap")
 			synth.char(line[1:])
-		elif line[0] == u"L":
-			synth.speak("cap " + line[1:])
 		elif line[0] == u"x":
 			synth.cancel()
 		elif line[0] == u"r":
