@@ -80,7 +80,7 @@ def handle_line(line):
 		# macOS 26 doesn't process text in <>, even though we're not telling it to speak SSML.
 		ln = html.escape(ln, False)
 		u = AVSpeechUtterance.alloc().initWithString_(ln)
-		u.setPrefersAssistiveTechnologySettings_(True)
+		u.setPrefersAssistiveTechnologySettings_(voice_idx is None)
 		if rate is not None:
 			u.setRate_(rate)
 		if volume is not None:
