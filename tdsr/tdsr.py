@@ -119,6 +119,13 @@ class KeyHandler:
 
 	def handle_unknown_key(self, data):
 		os.write(self.fd, data)
+		# A read can contain several cursor keys. Keep the single passthrough
+		# and report only the final position, without treating the burst as repeats.
+		if (type(self) is KeyHandler and self.keymap is keymap
+				and re.fullmatch(br'(?:\x1b(?:\[|O)[ABCD]){2,}', data)):
+			handler = self.keymap.get(data[-3:])
+			if handler in (arrow_up, arrow_down, arrow_left, arrow_right):
+				handler()
 
 class ConfigHandler(KeyHandler):
 	def __init__(self):
