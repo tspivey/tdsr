@@ -131,6 +131,7 @@ class ConfigHandler(KeyHandler):
 			b'e': self.set_echo,
 			b'c': self.set_cursor_tracking,
 			b'l': self.set_line_pause,
+			b'w': self.set_words_across_lines,
 			b's': self.set_repeated_symbols,
 			b'f': self.set_speak_when_unfocused,
 		}
@@ -202,6 +203,12 @@ class ConfigHandler(KeyHandler):
 		state.config['speech']['cursor_tracking'] = str(current)
 		state.save_config()
 		say("cursor tracking on" if current else "cursor tracking off")
+
+	def set_words_across_lines(self):
+		enabled = not state.config.getboolean('speech', 'words_across_lines', fallback=False)
+		state.config['speech']['words_across_lines'] = str(enabled)
+		state.save_config()
+		say("words across lines on" if enabled else "words across lines off")
 
 	def set_line_pause(self):
 		current = state.config.getboolean('speech', 'line_pause')
@@ -873,7 +880,30 @@ def move_nextchar():
 	else:
 		state.revx += 1
 
+def review_word_across_lines(direction):
+	# A row boundary separates words even when neither edge has a space.
+	x = state.revx
+	row = screen.buffer[state.revy]
+	if direction < 0:
+		while x > 0 and row[x].data != ' ' and row[x - 1].data != ' ':
+			x -= 1
+	x += direction
+	stop = screen.lines if direction > 0 else -1
+	for y in range(state.revy, stop, direction):
+		row = screen.buffer[y]
+		while 0 <= x < screen.columns:
+			if row[x].data != ' ' and (x == 0 or row[x - 1].data == ' '):
+				state.revx, state.revy = x, y
+				sayword()
+				return
+			x += direction
+		x = 0 if direction > 0 else screen.columns - 1
+	say("right" if direction > 0 else "left")
+	sayword()
+
 def prevword():
+	if state.config.getboolean('speech', 'words_across_lines', fallback=False):
+		return review_word_across_lines(-1)
 	if state.revx == 0:
 		say("left")
 		sayword()
@@ -911,6 +941,8 @@ def sayword(spell=False):
 	state.revx, state.revy = revx, revy
 
 def nextword():
+	if state.config.getboolean('speech', 'words_across_lines', fallback=False):
+		return review_word_across_lines(1)
 	revx, _revy = state.revx, state.revy
 	m = screen.columns - 1
 	#Move over any existing word we might be in the middle of

@@ -65,6 +65,7 @@ Once in the config menu, you can use:
 * c - toggle cursor tracking. When on, the review cursor follows the terminal cursor.
 * d - set cursor delay (in MS). The default is 20.
 * l - Toggle pausing at newlines.
+* w - toggle word review across lines (off by default). When on, Alt+J and Alt+L move to the previous or next word across visible lines, skipping blank lines. They stop at the edges of the screen.
 * s - Toggle repeated symbols
 * f - toggle speech when the terminal window is not focused. When off, new output is not read while you are in another window, tab, or app. Your terminal must support focus reporting (Terminal.app, iTerm2, and most modern terminals do).
 * Enter - exit, saving the configuration.
