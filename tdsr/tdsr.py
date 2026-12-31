@@ -596,9 +596,12 @@ def saychar(y, x, phonetically=False):
 
 def say_char_code(y, x):
 	char = screen.buffer[y][x].data or ' '
-	code = ord(char)
-	hex_code = ' '.join('0x%x' % code)
-	synth.send('s%d, %s\n' % (code, hex_code))
+	codes = []
+	for ch in char:
+		code = ord(ch)
+		hex_code = ' '.join('0x%x' % code)
+		codes.append('%d, %s' % (code, hex_code))
+	synth.send('s' + ', '.join(codes) + '\n')
 
 def nextchar():
 	state.revx += wcwidth(screen.buffer[state.revy][state.revx].data)
@@ -799,6 +802,10 @@ def silence():
 def say_character(ch):
 	if ch == '':
 		ch = ' '
+	# A terminal cell may contain a base character plus combining marks.
+	if len(ch) > 1:
+		say(ch)
+		return
 	key = str(ord(ch))
 	if key in state.config['symbols']:
 		synth.send('s%s\n' % state.config['symbols'][key])
