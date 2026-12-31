@@ -503,7 +503,13 @@ def process_input(bytes, fd):
 def handle_backspace():
 	x = screen.cursor.x
 	if x > 0:
-		say_character(screen.buffer[screen.cursor.y][screen.cursor.x - 1].data)
+		ch = screen.buffer[screen.cursor.y][x - 1].data
+		if ch == ' ':
+			# Distinguish backspacing over a space from typing one.
+			name = state.config['symbols'].get('32', 'space')
+			say(f"backspace {name}")
+		else:
+			say_character(ch)
 	return KeyHandler.PASSTHROUGH
 
 def handle_delete():
