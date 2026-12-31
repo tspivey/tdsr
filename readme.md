@@ -36,6 +36,14 @@ These instructions assume you are using speech-dispatcher. The Python bindings a
 1. Install `pyte` (`python3-pyte` on Debian).
 1. Run `bin/tdsr`.
 
+To request a language for this Speech Dispatcher session, start TDSR with
+`TDSR_SPEECHD_LANGUAGE=sv bin/tdsr` for Swedish, for example. The synthesizer
+must have a matching voice installed. Leave the variable unset to use the
+Speech Dispatcher default. This does not change other applications.
+
+The built-in backend runs with `python3` from your PATH. Check that
+`python3 -c "import speechd.client"` succeeds in the same shell.
+
 ## Terminal setup
 Open Terminal preferences, under Profiles check Use Option as Meta key.
 ## Keys

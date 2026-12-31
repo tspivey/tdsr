@@ -342,6 +342,11 @@ class Synth:
 state = State()
 speech_buffer = StringIO()
 lastkey = ""
+def speechdispatcher_command():
+	# Match the script's env python3 shebang without requiring an executable
+	# script or /usr/bin/env (e.g. on Termux).
+	return ['python3', files(tdsr.backend).joinpath('speechdispatcher.py')]
+
 def main(term_params):
 	global CURSOR_TIMEOUT, signal_pipe
 	parser = argparse.ArgumentParser()
@@ -353,8 +358,7 @@ def main(term_params):
 		if platform.system() == 'Darwin':
 			speech_server = [sys.executable, files(tdsr.backend).joinpath('mac.py')]
 		else:
-			# Works on Linux, hopefully other places too:
-			speech_server = files(tdsr.backend).joinpath('speechdispatcher.py')
+			speech_server = speechdispatcher_command()
 	else:
 		speech_server = shlex.split(args.speech_server)
 	if args.debug:
