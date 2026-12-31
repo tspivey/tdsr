@@ -2,6 +2,8 @@
 #Copyright (C) 2016, 2017  Tyler Spivey
 #See the license in COPYING.txt
 import io
+import os
+import re
 import sys
 import speechd.client
 
@@ -14,6 +16,15 @@ def check_range(synth, value, low, high, name):
 def main():
 	input_stream = io.TextIOWrapper(sys.stdin.buffer, encoding='utf-8')
 	synth = speechd.client.SSIPClient('tdsr')
+	language = os.environ.get('TDSR_SPEECHD_LANGUAGE', '').strip()
+	if language:
+		if re.fullmatch(r'[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{1,8})*', language):
+			try:
+				synth.set_language(language)
+			except speechd.client.SSIPCommandError:
+				print('Speech Dispatcher rejected the language, using default', file=sys.stderr)
+		else:
+			print('Invalid speech language, using default', file=sys.stderr)
 	line = input_stream.readline()
 	while line:
 		line = line.strip('\n')
