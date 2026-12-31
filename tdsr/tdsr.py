@@ -540,8 +540,18 @@ def handle_plugin(plugin_name):
 
 	return handle
 
-def sayline(y):
+def sayline(y, skip_prompt=False):
 	line = "".join(screen.buffer[y][x].data for x in range(screen.columns)).strip()
+	if skip_prompt:
+		pattern = state.config.get('speech', 'history_prompt', raw=True, fallback='')
+		if pattern:
+			try:
+				match = re.match(pattern, line)
+			except re.error:
+				logger.warning("Invalid history_prompt pattern")
+			else:
+				if match:
+					line = line[match.end():].lstrip()
 	if line == u'':
 		line = u'blank'
 
@@ -806,11 +816,11 @@ def say_character(ch):
 		synth.send('l%s\n' % ch)
 
 def arrow_up():
-	schedule(CURSOR_TIMEOUT, (lambda: sayline(screen.cursor.y)), True)
+	schedule(CURSOR_TIMEOUT, (lambda: sayline(screen.cursor.y, skip_prompt=True)), True)
 	return KeyHandler.PASSTHROUGH
 
 def arrow_down():
-	schedule(CURSOR_TIMEOUT, (lambda: sayline(screen.cursor.y)), True)
+	schedule(CURSOR_TIMEOUT, (lambda: sayline(screen.cursor.y, skip_prompt=True)), True)
 	return KeyHandler.PASSTHROUGH
 
 def arrow_left():

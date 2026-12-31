@@ -75,6 +75,20 @@ Once in the config menu, you can use:
 * --debug - write a debug log to `tdsr.log` in the current directory.
 * program - program to run instead of your shell. It must be a full path, e.g. `tdsr /usr/bin/vim file.txt`.
 
+## Skipping the shell prompt when reviewing history
+To omit a repeated prompt from Up and Down arrow feedback, add a regular
+expression under `[speech]` in `~/.tdsr.cfg` and restart TDSR. For example,
+for a prompt like `user:~$ `:
+
+```ini
+history_prompt = user:~\$\s*
+```
+
+This matches only at the start of the stripped line, including outside the
+shell. Keep the pattern specific to your prompt. Alt+I still reads the full
+line. Leave this setting out to keep the default. The plugin setting
+`prompt` is independent.
+
 ## Symbols
 Symbols can be added in the configuration file (`~/.tdsr.cfg`),
 under the symbols section.
